@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>自分イケますけど！— ホスト</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Bebas+Neue&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#0a0a0f;color:#f0f0f8;font-family:'Noto Sans JP',sans-serif;min-height:100dvh;display:flex;flex-direction:column;}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:0.8rem 1.2rem;border-bottom:1px solid #1e1e2e;flex-shrink:0;flex-wrap:wrap;gap:0.5rem;}
+.logo{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:0.1em;color:#ffd84d;}
+.phase-badge{font-size:0.78rem;padding:0.28rem 0.8rem;border-radius:20px;border:1px solid #2a2a3a;color:#666;}
+.phase-badge.ike{border-color:#FF8C42;color:#FF8C42;background:rgba(255,140,66,0.1);}
+.phase-badge.answer{border-color:#4ECBFF;color:#4ECBFF;background:rgba(78,203,255,0.1);}
+.phase-badge.reveal{border-color:#4EFF91;color:#4EFF91;background:rgba(78,255,145,0.1);}
+
+.tabs{display:flex;border-bottom:1px solid #1e1e2e;flex-shrink:0;}
+.tab{padding:0.65rem 1.1rem;font-size:0.88rem;color:#666;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;}
+.tab.active{color:#f0f0f8;border-bottom-color:#ffd84d;}
+
+.panel{display:none;flex:1;overflow-y:auto;padding:1rem;flex-direction:column;gap:1rem;}
+.panel.active{display:flex;}
+
+/* カード */
+.card{background:#12121a;border:1px solid #2a2a3a;border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:0.7rem;}
+.card-label{font-size:0.75rem;color:#666;letter-spacing:0.08em;text-transform:uppercase;}
+textarea,input[type=text]{background:#0a0a0f;border:1px solid #2a2a3a;color:#f0f0f8;border-radius:8px;padding:0.65rem 0.8rem;font-family:'Noto Sans JP',sans-serif;font-size:0.9rem;width:100%;resize:vertical;}
+textarea{min-height:70px;}
+textarea:focus,input[type=text]:focus{outline:none;border-color:#ffd84d;}
+
+.choice-row{display:flex;align-items:center;gap:0.5rem;}
+.choice-lbl{font-family:'Bebas Neue',cursive;font-size:1.1rem;width:18px;flex-shrink:0;}
+.choice-inp{flex:1;background:#0a0a0f;border:1px solid #2a2a3a;color:#f0f0f8;border-radius:8px;padding:0.55rem 0.75rem;font-family:'Noto Sans JP',sans-serif;font-size:0.88rem;}
+.choice-inp:focus{outline:none;border-color:#4ECBFF;}
+.choice-inp.correct-hi{border-color:#4EFF91;background:rgba(78,255,145,0.06);}
+
+.correct-row{display:flex;gap:0.5rem;flex-wrap:wrap;}
+.correct-btn{background:#12121a;border:2px solid #2a2a3a;color:#888;border-radius:8px;padding:0.4rem 1rem;font-family:'Bebas Neue',cursive;font-size:1rem;cursor:pointer;transition:all 0.15s;}
+.correct-btn.sel{border-color:#4EFF91;color:#4EFF91;background:rgba(78,255,145,0.1);}
+
+/* ボタン群 */
+.btn{border:none;border-radius:10px;padding:0.8rem 1rem;font-family:'Noto Sans JP',sans-serif;font-size:0.95rem;font-weight:900;cursor:pointer;width:100%;transition:opacity 0.15s;}
+.btn:active{opacity:0.7;}
+.btn-ike{background:#FF8C42;color:#0a0a0f;}
+.btn-send{background:#ffd84d;color:#0a0a0f;}
+.btn-reveal{background:#4EFF91;color:#0a0a0f;}
+.btn-reset{background:#1e1e2e;color:#FF4E6A;border:1px solid #FF4E6A;}
+.btn:disabled{opacity:0.35;cursor:default;}
+
+/* 通知バナー */
+.notif{display:none;background:rgba(255,140,66,0.15);border:1px solid #FF8C42;border-radius:10px;padding:0.8rem 1rem;color:#FF8C42;font-weight:700;font-size:0.9rem;text-align:center;animation:fadein 0.3s;}
+.notif.active{display:block;}
+@keyframes fadein{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+
+/* イケる！カウンター */
+.ike-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:0.5rem;}
+.ike-row{display:flex;align-items:center;justify-content:space-between;background:#0a0a0f;border:1px solid #2a2a3a;border-radius:8px;padding:0.5rem 0.7rem;}
+.ike-team{font-family:'Bebas Neue',cursive;font-size:0.95rem;}
+.ike-cnt{font-family:'Bebas Neue',cursive;font-size:1rem;color:#888;}
+
+/* ポイント表 */
+.pt-table{width:100%;border-collapse:collapse;}
+.pt-table th,.pt-table td{padding:0.5rem 0.7rem;text-align:left;border-bottom:1px solid #1e1e2e;font-size:0.88rem;}
+.pt-table th{color:#666;font-size:0.75rem;letter-spacing:0.06em;}
+.pt-table .pt-val{font-family:'Bebas Neue',cursive;font-size:1.2rem;}
+.pt-table .pt-diff.up{color:#4EFF91;}
+.pt-table .pt-diff.down{color:#FF4E6A;}
+
+.conn-badge{font-size:0.72rem;color:#444;text-align:center;padding:0.3rem;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">自分イケますけど！ HOST</div>
+  <div class="phase-badge" id="phase-badge">待機中</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('tab-control')">進行</div>
+  <div class="tab" onclick="switchTab('tab-question')">問題設定</div>
+  <div class="tab" onclick="switchTab('tab-points')">ポイント</div>
+</div>
+
+<!-- 進行パネル -->
+<div id="tab-control" class="panel active">
+
+  <div class="notif" id="notif-ike-end">⏰ イケる！時間終了！問題を配信してください</div>
+  <div class="notif" id="notif-ans-end" style="border-color:#4ECBFF;color:#4ECBFF;background:rgba(78,203,255,0.1);">⏰ 回答時間終了！答え合わせを行ってください</div>
+
+  <div class="card">
+    <div class="card-label">① イケる！フェーズを開始</div>
+    <button class="btn btn-ike" id="btn-ike" onclick="startIke()">🙋 イケる！スタート</button>
+  </div>
+
+  <div class="card">
+    <div class="card-label">② 問題を配信（問題設定タブで入力後）</div>
+    <button class="btn btn-send" id="btn-send" onclick="sendQuestion()" disabled>📤 問題を配信する</button>
+  </div>
+
+  <div class="card">
+    <div class="card-label">③ 答え合わせ</div>
+    <button class="btn btn-reveal" id="btn-reveal" onclick="doReveal()" disabled>✅ 答え合わせを配信</button>
+  </div>
+
+  <div class="card">
+    <div class="card-label">イケる！状況</div>
+    <div class="ike-summary" id="ike-summary"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">⚠️ リセット</div>
+    <button class="btn btn-reset" onclick="resetAll()">全データをリセット</button>
+  </div>
+</div>
+
+<!-- 問題設定パネル -->
+<div id="tab-question" class="panel">
+  <div class="card">
+    <div class="card-label">問題文</div>
+    <textarea id="q-text" placeholder="問題文を入力..."></textarea>
+  </div>
+  <div class="card">
+    <div class="card-label">選択肢</div>
+    <div class="choice-row"><span class="choice-lbl" style="color:#FF4E6A">A</span><input class="choice-inp" id="c-a" placeholder="選択肢A"></div>
+    <div class="choice-row"><span class="choice-lbl" style="color:#FF8C42">B</span><input class="choice-inp" id="c-b" placeholder="選択肢B"></div>
+    <div class="choice-row"><span class="choice-lbl" style="color:#4ECBFF">C</span><input class="choice-inp" id="c-c" placeholder="選択肢C"></div>
+    <div class="choice-row"><span class="choice-lbl" style="color:#4EFF91">D</span><input class="choice-inp" id="c-d" placeholder="選択肢D"></div>
+  </div>
+  <div class="card">
+    <div class="card-label">正解</div>
+    <div class="correct-row">
+      <button class="correct-btn" data-k="A" onclick="selCorrect('A')">A</button>
+      <button class="correct-btn" data-k="B" onclick="selCorrect('B')">B</button>
+      <button class="correct-btn" data-k="C" onclick="selCorrect('C')">C</button>
+      <button class="correct-btn" data-k="D" onclick="selCorrect('D')">D</button>
+    </div>
+  </div>
+  <div id="save-banner" style="display:none;border:1px solid #4EFF91;border-radius:10px;padding:0.7rem 1rem;font-size:0.88rem;font-weight:700;text-align:center;margin-top:0.5rem;"></div>
+  <button class="btn btn-send" onclick="saveQuestion()">💾 問題を保存する</button>
+</div>
+
+<!-- ポイントパネル -->
+<div id="tab-points" class="panel">
+  <div class="card">
+    <div class="card-label">チームポイント一覧</div>
+    <table class="pt-table">
+      <thead><tr><th>チーム</th><th>ポイント</th><th>前回差</th></tr></thead>
+      <tbody id="pt-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="conn-badge" id="conn-badge">接続中...</div>
+
+<script>
+var TEAMS=[
+  {id:'a',name:'Aチーム',color:'#FF4E6A'},
+  {id:'b',name:'Bチーム',color:'#FF8C42'},
+  {id:'c',name:'Cチーム',color:'#FFD84D'},
+  {id:'d',name:'Dチーム',color:'#4EFF91'},
+  {id:'e',name:'Eチーム',color:'#4ECBFF'},
+  {id:'f',name:'Fチーム',color:'#5B8CFF'},
+  {id:'g',name:'Gチーム',color:'#A855F7'},
+  {id:'h',name:'Hチーム',color:'#FF55C8'},
+  {id:'i',name:'Iチーム',color:'#FF6B6B'},
+  {id:'j',name:'Jチーム',color:'#A8FF78'},
+];
+
+var db=null;
+var correctKey=null;
+var ikeStates={};
+var answerStates={};
+var points={};
+var prevPoints={};
+var currentPhase='waiting';
+var ikeTimerInterval=null;
+var ansTimerInterval=null;
+TEAMS.forEach(function(t){ikeStates[t.id]={};answerStates[t.id]={};points[t.id]=0;prevPoints[t.id]=0;});
+
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach(function(t,i){
+    t.classList.toggle('active',t.getAttribute('onclick').includes(id));
+  });
+  document.querySelectorAll('.panel').forEach(function(p){
+    p.classList.toggle('active',p.id===id);
+  });
+}
+
+function selCorrect(k){
+  correctKey=k;
+  document.querySelectorAll('.correct-btn').forEach(function(b){b.classList.toggle('sel',b.dataset.k===k);});
+  ['a','b','c','d'].forEach(function(x){
+    var el=document.getElementById('c-'+x);
+    if(el)el.classList.toggle('correct-hi',x.toUpperCase()===k);
+  });
+}
+
+function saveQuestion(){
+  if(!db)return alert('未接続');
+  var text=document.getElementById('q-text').value.trim();
+  if(!text)return alert('問題文を入力してください');
+  if(!correctKey)return alert('正解を選んでください');
+  var choices=[
+    document.getElementById('c-a').value||'選択肢A',
+    document.getElementById('c-b').value||'選択肢B',
+    document.getElementById('c-c').value||'選択肢C',
+    document.getElementById('c-d').value||'選択肢D',
+  ];
+  db.ref('game/question').set({text:text,choices:choices});
+  db.ref('game/correct').set(correctKey);
+  document.getElementById('btn-send').disabled=false;
+  alert('問題を保存しました！「進行」タブから配信できます。');
+}
+
+function startIke(){
+  if(!db)return;
+  // イケる！状態リセット
+  TEAMS.forEach(function(t){db.ref('teams/'+t.id+'/ike').remove();});
+  db.ref('game/phase').set('ike');
+  document.getElementById('btn-send').disabled=false;
+  document.getElementById('btn-reveal').disabled=true;
+  hideNotif('notif-ike-end');
+  hideNotif('notif-ans-end');
+  // 15秒タイマー
+  clearInterval(ikeTimerInterval);
+  var left=20;
+  ikeTimerInterval=setInterval(function(){
+    left--;
+    if(left<=0){
+      clearInterval(ikeTimerInterval);
+      showNotif('notif-ike-end');
+    }
+  },1000);
+}
+
+function sendQuestion(){
+  if(!db)return;
+  // 回答状態リセット
+  TEAMS.forEach(function(t){db.ref('teams/'+t.id+'/answers').remove();});
+  db.ref('game/phase').set('answer');
+  document.getElementById('btn-send').disabled=true;
+  document.getElementById('btn-reveal').disabled=false;
+  hideNotif('notif-ike-end');
+  // 30秒タイマー
+  clearInterval(ansTimerInterval);
+  var left=15;
+  ansTimerInterval=setInterval(function(){
+    left--;
+    if(left<=0){
+      clearInterval(ansTimerInterval);
+      db.ref('game/phase').set('closed');
+      showNotif('notif-ans-end');
+    }
+  },1000);
+}
+
+function doReveal(){
+  if(!db)return;
+  clearInterval(ansTimerInterval);
+  hideNotif('notif-ans-end');
+  document.getElementById('btn-reveal').disabled=true;
+
+  // Firebaseから正解を取得して採点
+  db.ref('game/correct').once('value',function(csnap){
+    var correct=csnap.val();
+    if(!correct){
+      alert('正解が設定されていません。問題設定タブで正解を選んでください。');
+      document.getElementById('btn-reveal').disabled=false;
+      return;
+    }
+
+    // 全チームの回答をFirebaseから取得して採点
+    var newPoints={};
+    TEAMS.forEach(function(t){newPoints[t.id]=points[t.id]||0;});
+
+    var pending=TEAMS.length;
+    TEAMS.forEach(function(t){
+      db.ref('teams/'+t.id+'/ike').once('value',function(isnap){
+        db.ref('teams/'+t.id+'/answers').once('value',function(asnap){
+          var ikeData=isnap.val()||{};
+          var answers=asnap.val()||{};
+
+          // イケる！を押したメンバーのみ採点
+          Object.keys(ikeData).forEach(function(num){
+            if(ikeData[num]===true){
+              var ans=answers[num];
+              if(ans===correct){
+                newPoints[t.id]+=10;
+              } else {
+                newPoints[t.id]-=10;
+              }
+            }
+          });
+
+          pending--;
+          if(pending===0){
+            // 全チーム集計完了したら保存
+            db.ref('game/points').set(newPoints);
+            db.ref('game/phase').set('reveal');
+          }
+        });
+      });
+    });
+  });
+}
+
+function showNotif(id){document.getElementById(id).classList.add('active');}
+function hideNotif(id){document.getElementById(id).classList.remove('active');}
+
+function resetAll(){
+  if(!confirm('全データをリセットしますか？'))return;
+  if(!db)return;
+  db.ref('teams').remove();
+  db.ref('game').remove();
+}
+
+// イケる！サマリー更新
+function buildIkeSummary(){
+  var g=document.getElementById('ike-summary');
+  g.innerHTML='';
+  TEAMS.forEach(function(t){
+    var cnt=Object.values(ikeStates[t.id]||{}).filter(function(v){return v===true;}).length;
+    var row=document.createElement('div');
+    row.className='ike-row';
+    row.innerHTML='<span class="ike-team" style="color:'+t.color+'">'+t.name+'</span><span class="ike-cnt" style="color:'+(cnt>0?t.color:'#555')+'">'+cnt+'/10</span>';
+    g.appendChild(row);
+  });
+}
+
+// ポイントテーブル更新
+function updatePointsTable(){
+  var tb=document.getElementById('pt-tbody');
+  tb.innerHTML='';
+  var sorted=TEAMS.map(function(t){return{t:t,pt:points[t.id]||0};}).sort(function(a,b){return b.pt-a.pt;});
+  sorted.forEach(function(item,i){
+    var t=item.t;
+    var pt=item.pt;
+    var diff=pt-(prevPoints[t.id]||0);
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td><span style="color:'+t.color+';font-weight:700;">#'+(i+1)+' '+t.name+'</span></td>'+
+      '<td class="pt-val" style="color:'+(diff>0?'#4EFF91':diff<0?'#FF4E6A':'#f0f0f8')+'">'+pt+'</td>'+
+      '<td class="pt-diff '+(diff>0?'up':diff<0?'down':'')+'">'+(diff>0?'+':'')+diff+'</td>';
+    tb.appendChild(tr);
+  });
+}
+
+function updatePhaseBadge(phase){
+  currentPhase=phase;
+  var labels={waiting:'待機中',ike:'イケる！受付中',answer:'回答受付中',closed:'選択終了',reveal:'答え合わせ中'};
+  var el=document.getElementById('phase-badge');
+  el.textContent=labels[phase]||phase;
+  el.className='phase-badge '+(phase==='ike'?'ike':phase==='answer'||phase==='closed'?'answer':phase==='reveal'?'reveal':'');
+}
+
+// Firebase
+var s1=document.createElement('script');
+s1.src='https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js';
+s1.onload=function(){
+  var s2=document.createElement('script');
+  s2.src='https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js';
+  s2.onload=function(){
+    var cfg={
+      apiKey:"AIzaSyC1BR90FLlHYUcjbfThXW5r4tOQrkv73Kc",
+      authDomain:"quiz-fb243.firebaseapp.com",
+      databaseURL:"https://quiz-fb243-default-rtdb.firebaseio.com",
+      projectId:"quiz-fb243",
+      storageBucket:"quiz-fb243.firebasestorage.app",
+      messagingSenderId:"999879465704",
+      appId:"1:999879465704:web:f974e2f6309ea7023ec75d"
+    };
+    if(!firebase.apps.length)firebase.initializeApp(cfg);
+    db=firebase.database();
+    document.getElementById('conn-badge').textContent='接続済み ✓';
+    // 接続前に保存しようとしていた問題があれば自動保存
+    if(window._pendingQuestion){
+      var pq=window._pendingQuestion;
+      doSaveQuestion({text:pq.text,choices:pq.choices},pq.correct);
+      window._pendingQuestion=null;
+    }
+    setTimeout(function(){document.getElementById('conn-badge').textContent='';},2000);
+
+    // フェーズ
+    db.ref('game/phase').on('value',function(s){updatePhaseBadge(s.val()||'waiting');});
+
+    // ポイント
+    db.ref('game/points').on('value',function(s){
+      var data=s.val()||{};
+      TEAMS.forEach(function(t){prevPoints[t.id]=points[t.id]||0;points[t.id]=data[t.id]||0;});
+      updatePointsTable();
+    });
+
+    // 各チームのイケる！＋回答監視
+    TEAMS.forEach(function(t){
+      db.ref('teams/'+t.id+'/ike').on('value',function(s){
+        ikeStates[t.id]=s.val()||{};
+        buildIkeSummary();
+      });
+      db.ref('teams/'+t.id+'/answers').on('value',function(s){
+        answerStates[t.id]=s.val()||{};
+      });
+    });
+
+    buildIkeSummary();
+    updatePointsTable();
+  };
+  document.head.appendChild(s2);
+};
+document.head.appendChild(s1);
+</script>
+</body>
+</html>
